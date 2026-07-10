@@ -1,4 +1,17 @@
 package com.fooddelivery.repository;
 
-public class RestaurantRepository {
+import com.fooddelivery.entity.Restaurant;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface RestaurantRepository extends JpaRepository<Restaurant, Long> {
+
+    List<Restaurant> findByIsActiveTrue();
+
+    List<Restaurant> findByCuisineTypeIgnoreCaseAndIsActiveTrue(String cuisineType);
+
+    List<Restaurant> findByNameContainingIgnoreCaseAndIsActiveTrue(String name);
 }

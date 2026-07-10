@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed - Food Delivery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0A0A0A;
+            --bg-elevated: #141414;
+            --bg-card: #1A1A1A;
+            --fg: #FFFFFF;
+            --fg-muted: #A3A3A3;
+            --primary: #FF3B30;
+            --secondary: #FF6B35;
+            --accent: #FF9500;
+            --success: #30D158;
+            --success-light: rgba(48, 209, 88, 0.1);
+            --warning: #FF9F0A;
+            --border: #2A2A2A;
+            --border-hover: #3A3A3A;
+            --shadow-card: 0 8px 32px -8px rgba(0, 0, 0, 0.4);
+            --shadow-glow: 0 0 60px -10px rgba(48, 209, 88, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            opacity: 0.04;
+            mix-blend-mode: overlay;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* ===== NAVIGATION ===== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .navbar-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            font-family: 'Playfair Display', serif;
+            font-weight: 900;
+            font-size: 1.4rem;
+            color: var(--fg);
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 16px -2px rgba(255, 59, 48, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-icon::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            list-style: none;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--fg-muted);
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 10px 18px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-link:hover {
+            color: var(--fg);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-link.active {
+            color: var(--primary);
+            background: rgba(255, 59, 48, 0.1);
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .menu-toggle span {
+            display: block;
+            width: 24px;
+            height: 2.5px;
+            background: var(--fg);
+            border-radius: 2px;
+        }
+
+        @media (max-width: 900px) {
+            .menu-toggle {
+                display: flex;
+            }
+            .nav-links {
+                position: fixed;
+                top: 80px;
+                left: 16px;
+                right: 16px;
+                background: rgba(20, 20, 20, 0.98);
+                backdrop-filter: blur(20px);
+                border: 1px solid var(--border);
+                border-radius: 20px;
+                padding: 20px;
+                flex-direction: column;
+                gap: 4px;
+                box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+                opacity: 0;
+                visibility: hidden;
+                transform: translateY(-10px);
+                transition: all 0.3s ease;
+            }
+            .nav-links.active {
+                opacity: 1;
+                visibility: visible;
+                transform: translateY(0);
+            }
+            .nav-link {
+                width: 100%;
+                justify-content: center;
+                padding: 14px;
+            }
+        }
+
+        /* ===== SUCCESS HERO ===== */
+        .success-hero {
+            text-align: center;
+            padding: 60px 24px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .success-hero::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(48, 209, 88, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--success), #28B845);
+            border-radius: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 28px;
+            box-shadow: 0 12px 40px -8px rgba(48, 209, 88, 0.4);
+            position: relative;
+            z-index: 1;
+            animation: scaleIn 0.6s ease-out;
+        }
+
+        .success-icon svg {
+            width: 48px;
+            height: 48px;
+            color: white;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .success-title {
+            font-family: 'Playfair Display', serif;
+            font-weight: 900;
+            font-size: clamp(2rem, 4vw, 3rem);
+            color: var(--fg);
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+            animation: fadeInUp 0.6s ease-out 0.1s both;
+        }
+
+        .success-subtitle {
+            color: var(--fg-muted);
+            font-size: 1.1rem;
+            font-weight: 500;
+            animation: fadeInUp 0.6s ease-out 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== ORDER CARD ===== */
+        .content-wrapper {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 0 24px 80px;
+        }
+
+        .order-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: var(--shadow-card), var(--shadow-glow);
+            animation: fadeInUp 0.6s ease-out 0.3s both;
+        }
+
+        .order-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--success), #28B845);
+        }
+
+        .order-header {
+            background: linear-gradient(135deg, rgba(48, 209, 88, 0.1), rgba(40, 184, 69, 0.05));
+            padding: 24px 28px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .order-header h3 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: var(--fg);
+        }
+
+        .order-id {
+            background: var(--success-light);
+            color: var(--success);
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 0.9rem;
+        }
+
+        .order-body {
+            padding: 28px;
+        }
+
+        /* ===== INFO ROWS ===== */
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(42, 42, 42, 0.5);
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-row .label {
+            color: var(--fg-muted);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .info-row .value {
+            color: var(--fg);
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-align: right;
+        }
+
+        .info-row .value.restaurant {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+        }
+
+        .status-value {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 159, 10, 0.15);
+            color: var(--warning);
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-weight: 900;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-value::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .total-value {
+            font-family: 'Playfair Display', serif;
+            font-weight: 900;
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        /* ===== ITEMS LIST ===== */
+        .items-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .items-title {
+            font-family: 'Playfair Display', serif;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: var(--fg);
+            margin-bottom: 16px;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(42, 42, 42, 0.5);
+        }
+
+        .item-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .item-qty {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 900;
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 8px;
+            min-width: 28px;
+            text-align: center;
+        }
+
+        .item-name {
+            color: var(--fg);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .item-price {
+            color: var(--fg-muted);
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        /* ===== ACTION BUTTONS ===== */
+        .actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 32px;
+            animation: fadeInUp 0.6s ease-out 0.4s both;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 0.95rem;
+            padding: 16px 28px;
+            border-radius: 14px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 8px 24px -4px rgba(255, 59, 48, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px -4px rgba(255, 59, 48, 0.5);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--fg);
+            border: 2px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(255, 59, 48, 0.08);
+            transform: translateY(-2px);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            .success-hero {
+                padding: 40px 20px 30px;
+            }
+
+            .order-header, .order-body {
+                padding: 20px;
+            }
+
+            .info-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+
+            .info-row .value {
+                text-align: left;
+            }
+
+            .actions {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== NAVIGATION ===== -->
+<nav class="navbar">
+    <div class="navbar-inner">
+        <a class="navbar-brand" th:href="@{/}">
+            <div class="brand-icon">🍕</div>
+            Food Delivery
+        </a>
+
+        <button class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('active')">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <ul class="nav-links">
+            <li><a class="nav-link" th:href="@{/}">Home</a></li>
+            <li><a class="nav-link" th:href="@{/restaurants}">Restaurants</a></li>
+            <li><a class="nav-link" th:href="@{/cart}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                Cart
+            </a></li>
+            <li><a class="nav-link active" th:href="@{/orders}">My Orders</a></li>
+        </ul>
+    </div>
+</nav>
+
+<!-- ===== SUCCESS HERO ===== -->
+<section class="success-hero">
+    <div class="success-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h1 class="success-title">Order Placed Successfully!</h1>
+    <p class="success-subtitle">Thank you for your order. We'll start preparing it right away.</p>
+</section>
+
+<!-- ===== ORDER CARD ===== -->
+<div class="content-wrapper">
+    <div class="order-card">
+        <div class="order-header">
+            <h3>Order Details</h3>
+            <span class="order-id">#<span th:text="${order.id}">1</span></span>
+        </div>
+        <div class="order-body">
+            <div class="info-row">
+                <span class="label">Restaurant</span>
+                <span class="value restaurant" th:text="${order.restaurant.name}">Restaurant</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Status</span>
+                <span class="value">
+                    <span class="status-value" th:text="${order.status}">PENDING</span>
+                </span>
+            </div>
+            <div class="info-row">
+                <span class="label">Total</span>
+                <span class="value total-price" th:text="'$' + ${order.totalAmount}">$0.00</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Delivery Address</span>
+                <span class="value" th:text="${order.deliveryAddress}">Address</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Phone</span>
+                <span class="value" th:text="${order.phone}">Phone</span>
+            </div>
+            <div class="info-row" th:if="${order.notes}">
+                <span class="label">Notes</span>
+                <span class="value" th:text="${order.notes}">Notes</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Ordered At</span>
+                <span class="value" th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy, HH:mm')}">Date</span>
+            </div>
+
+            <div class="items-section">
+                <h4 class="items-title">Items Ordered</h4>
+                <div class="item-row" th:each="item : ${order.orderItems}">
+                    <div class="item-info">
+                        <span class="item-qty" th:text="${item.quantity}">1</span>
+                        <span class="item-name" th:text="${item.itemName}">Item</span>
+                    </div>
+                    <span class="item-price" th:text="'$' + ${item.subtotal}">$0.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="actions">
+        <a th:href="@{/orders}" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            View My Orders
+        </a>
+        <a th:href="@{/restaurants}" class="btn btn-outline">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            Order More
+        </a>
+    </div>
+</div>
+
+</body>
+</html>

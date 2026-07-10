@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${menuItem.id} ? 'Edit Menu Item' : 'Add Menu Item'">Menu Form</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .sidebar { min-height: 100vh; background: #2c3e50; }
+        .sidebar .nav-link { color: #ecf0f1; padding: 15px 20px; }
+        .sidebar .nav-link:hover { background: #34495e; color: #fff; }
+        .main-content { padding: 30px; }
+    </style>
+</head>
+<body>
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2 sidebar p-0">
+            <div class="p-4 text-white">
+                <h4>🍕 Admin</h4>
+            </div>
+            <nav class="nav flex-column">
+                <a class="nav-link" th:href="@{/admin}">Dashboard</a>
+                <a class="nav-link active" th:href="@{/admin/restaurants}">Restaurants</a>
+                <a class="nav-link" th:href="@{/}">Back to Site</a>
+            </nav>
+        </div>
+
+        <div class="col-md-10 main-content">
+            <h2 th:text="${menuItem.id} ? 'Edit Menu Item' : 'Add Menu Item'">Form</h2>
+
+            <div class="card">
+                <div class="card-body">
+                    <form th:action="${menuItem.id}
+                                ? @{/admin/restaurants/{rid}/menu/{mid}(rid=${restaurantId}, mid=${menuItem.id})}
+                                : @{/admin/restaurants/{rid}/menu(rid=${restaurantId})}"
+                          th:object="${menuItem}" method="post">
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Item Name *</label>
+                                <input type="text" th:field="*{name}" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Category</label>
+                                <input type="text" th:field="*{category}" class="form-control"
+                                       placeholder="e.g., Appetizer, Main Course, Dessert">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea th:field="*{description}" class="form-control" rows="2"></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Price *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" th:field="*{price}" class="form-control"
+                                           step="0.01" min="0" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Image URL</label>
+                                <input type="url" th:field="*{imageUrl}" class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" th:field="*{isAvailable}" class="form-check-input">
+                            <label class="form-check-label">Available</label>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Save</button>
+                            <a th:href="@{/admin/restaurants/{rid}/menu(rid=${restaurantId})}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
