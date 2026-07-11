@@ -146,6 +146,18 @@
                     <label class="form-label">Address</label>
                     <textarea th:field="*{address}" class="form-control" rows="2"></textarea>
                 </div>
+
+                <!-- ADD THIS BLOCK -->
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="admin" id="adminCheck"
+                               style="background-color: #141414; border-color: #2A2A2A;">
+                        <label class="form-check-label" for="adminCheck" style="color: #A3A3A3;">
+                            Register as Admin
+                        </label>
+                    </div>
+                </div>
+
                 <div class="d-grid">
                     <button type="submit" class="btn btn-primary btn-lg">Create Account</button>
                 </div>
